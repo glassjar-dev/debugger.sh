@@ -507,8 +507,11 @@ export function useExecution({ console: term }: UseExecutionOptions): ExecutionA
             COLUMNS: String(cols),
             LINES: String(rows),
             // Python buffers stdout unless it's a terminal; this one is, as far as you can tell.
-            // And plt.show() prints the figure for the terminal to draw.
-            ...(lang === 'python' ? { PYTHONUNBUFFERED: '1', MPLBACKEND: 'module://glassjar_plot' } : {}),
+            // And plt.show() prints the figure for the terminal to draw; matplotlib keeps its
+            // font cache where it can write.
+            ...(lang === 'python'
+              ? { PYTHONUNBUFFERED: '1', MPLBACKEND: 'module://glassjar_plot', MPLCONFIGDIR: '/tmp/matplotlib' }
+              : {}),
           },
           collectFiles: !options.build,
         };
@@ -597,6 +600,8 @@ export function useExecution({ console: term }: UseExecutionOptions): ExecutionA
         } else if (result.type === 'stopped') {
           finish = { reason: 'stopped' };
           outcome = { exitCode: 130, stopped: true };
+          // A program stopped while printing an image leaves its sequence open: end it.
+          term.output('\x1b\\');
         } else {
           finish = { reason: 'error' };
           term.output(`\x1b[31m${result.error.type}: ${result.error.message}\x1b[0m\n`);
