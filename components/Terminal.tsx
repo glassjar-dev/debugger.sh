@@ -41,9 +41,10 @@ function Terminal({ link }: { link: TerminalLink }) {
     let xterm: import('@xterm/xterm').Terminal | null = null;
 
     void (async () => {
-      const [{ Terminal: XTerm }, { FitAddon }] = await Promise.all([
+      const [{ Terminal: XTerm }, { FitAddon }, { ImageAddon }] = await Promise.all([
         import('@xterm/xterm'),
         import('@xterm/addon-fit'),
+        import('@xterm/addon-image'),
       ]);
       if (disposed || !containerRef.current) return;
 
@@ -58,6 +59,8 @@ function Terminal({ link }: { link: TerminalLink }) {
       });
       const fit = new FitAddon();
       term.loadAddon(fit);
+      // Draws images a program prints inline, such as a matplotlib figure on plt.show().
+      term.loadAddon(new ImageAddon());
       term.open(containerRef.current);
       fit.fit();
       link.size = { cols: term.cols, rows: term.rows };

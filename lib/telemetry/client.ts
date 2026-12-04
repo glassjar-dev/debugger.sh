@@ -243,7 +243,9 @@ function commitIo(kind: IoKind) {
   delete ioWindows[kind];
   if (!windowBuf.data) return;
   if (!flushingPending) flushPendingBefore(windowBuf.startedAt);
-  enqueue('run_io', { kind, data: windowBuf.data }, windowBuf.startedAt, true);
+  // An inline image is tens of kilobytes of base64: record that there was one.
+  const data = windowBuf.data.replace(/\x1b\]1337;File=[^\x07]*\x07/g, '[image]');
+  enqueue('run_io', { kind, data }, windowBuf.startedAt, true);
 }
 
 function pushStream(kind: IoKind, data: string) {

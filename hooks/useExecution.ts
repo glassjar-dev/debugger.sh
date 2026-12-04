@@ -507,7 +507,8 @@ export function useExecution({ console: term }: UseExecutionOptions): ExecutionA
             COLUMNS: String(cols),
             LINES: String(rows),
             // Python buffers stdout unless it's a terminal; this one is, as far as you can tell.
-            ...(lang === 'python' ? { PYTHONUNBUFFERED: '1' } : {}),
+            // And plt.show() prints the figure for the terminal to draw.
+            ...(lang === 'python' ? { PYTHONUNBUFFERED: '1', MPLBACKEND: 'module://glassjar_plot' } : {}),
           },
           collectFiles: !options.build,
         };
